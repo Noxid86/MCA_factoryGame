@@ -33,22 +33,23 @@ controller.right.onEvent(ControllerButtonEvent.Pressed, function () {
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
     gameUI.toggleBuildMode()
 })
-browserEvents.onWheel(function(dx: number, dy: number, dz: number) {
+browserEvents.onWheel(function (dx: number, dy: number, dz: number) {
     if (gameUI.getGroup('hud').isVisible()) {
         gameUI.scrollBuilding(dy)
     }
 })
-browserEvents.onMouseMove(function(x: number, y: number) {
+browserEvents.onMouseMove(function (x: number, y: number) {
     gameUI.checkTriggers(x, y, "move")
 })
 browserEvents.MouseLeft.onEvent(browserEvents.MouseButtonEvent.Pressed, function (x, y) {
     gameUI.checkTriggers(x, y, "click")
-    let loc = utils.mousePosToTile(x, y, myPlayer.sprite)
-    new Conveyor(loc.col, loc.row, gameUI.selectedRotation).place()
-
+    if (gameUI.getGroup('hud').isVisible()) {
+        let loc = utils.mousePosToTile(x, y, myPlayer.sprite)
+        gameUI.selectableBuildings[gameUI.selectedBuilding].createAt(loc.col, loc.row, gameUI.selectedRotation).place()
+    }
 })
 browserEvents.MouseRight.onEvent(browserEvents.MouseButtonEvent.Pressed, function (x, y) {
-	gameUI.buildModeRotate()
+    gameUI.buildModeRotate()
 })
 tiles.placeOnTile(myPlayer.sprite, tiles.getTileLocation(54, 14))
 scene.cameraFollowSprite(myPlayer.sprite)
@@ -61,13 +62,7 @@ game.onUpdate(function () {
     myPlayer.updateAnimation()
 })
 
-new Conveyor(52, 11, Direction.L).place()
-new Conveyor(52, 12, Direction.L).place()
-new Manufacturer(51, 11, Direction.D).place()
-new Extractor_Coal(51, 12, Direction.R).place()
 
-new Conveyor(53, 13, Direction.D).place()
-new Conveyor(53, 14, Direction.D).place()
 
 
 
