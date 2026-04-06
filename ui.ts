@@ -68,7 +68,7 @@ class UIGroup {
 
 class UI {
     selectedBuilding: number
-    selectedRotation: number
+    selectedRotation: Direction
     selectableBuildings: Building[]
     groups: UIGroup[]
     player: Entity
@@ -77,7 +77,7 @@ class UI {
     constructor(myPlayer: Entity, selectableBuildings: Building[]) {
         this.player = myPlayer
         this.selectedBuilding = 0
-        this.selectedRotation = 0
+        this.selectedRotation = Direction.D
         this.selectableBuildings = selectableBuildings
         this.groups = this.buildInterfaceArray()
         scene.createRenderable(200, (target, camera) => {
@@ -94,13 +94,13 @@ class UI {
     }
 
     buildModeRotate() {
-        this.selectedRotation += 1
-        if (this.selectedRotation > 3) {
-            this.selectedRotation = 0
-        }
+        const dirs = [Direction.D, Direction.L, Direction.U, Direction.R]
+        let idx = this.selectedRotation.numberDir + 1
+        if (idx > 3) idx = 0
+        this.selectedRotation = dirs[idx]
         let selected = this.selectableBuildings[this.selectedBuilding]
         let selectedTile = this.getComponent('selectedTile')
-        selectedTile.image = selected.tile_imgs[this.selectedRotation]
+        selectedTile.image = selected.tile_imgs[this.selectedRotation.numberDir]
     }
 
     scrollBuilding(dir:number) {
@@ -114,7 +114,7 @@ class UI {
         }
         let selected = this.selectableBuildings[this.selectedBuilding]
         let selectedTile = this.getComponent('selectedTile')
-        selectedTile.image = selected.tile_imgs[this.selectedRotation]
+        selectedTile.image = selected.tile_imgs[this.selectedRotation.numberDir]
         let selectedInfo = this.getComponent('build_info')
         let tileDescText = image.create(120, 20)
         tileDescText.print(`${selected.d_name}: $${selected.cost}`.toUpperCase(), 2, 2, 13)
@@ -176,14 +176,14 @@ class UI {
         let question = new UIComponent("question", 160 - 18, 120 - 18, 102, assets.image`UI_Question`)
 
         let selected = this.selectableBuildings[this.selectedBuilding]
-        let selectedTile = new UIComponent("selectedTile", 2, 102, 102, selected.tile_imgs[this.selectedRotation])
+        let selectedTile = new UIComponent("selectedTile", 2, 102, 102, selected.tile_imgs[this.selectedRotation.numberDir])
         let tileDescText = image.create(120, 20)
         tileDescText.print(`${selected.d_name}: $${selected.cost}`.toUpperCase(), 2, 2, 13)
         let tileDesc = new UIComponent("build_info", 21, 105, 200, tileDescText)
 
         let infotext = image.create(100, 20)
         this.player.money = 10334
-        infotext.print(`$${myPlayer.money}`, 2, 2, 11)
+        infotext.print(`$${this.player.money}`, 2, 2, 11)
         let info = new UIComponent("player_info", 4, 2, 200, infotext)
         hud.add(panels)
         hud.add(question)

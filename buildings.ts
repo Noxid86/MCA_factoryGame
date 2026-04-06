@@ -1,4 +1,18 @@
-type Direction = "u" | "d" | "l" | "r"
+class Direction {
+    alphaDir: string
+    numberDir: number
+
+    constructor(alpha: string) {
+        this.alphaDir = alpha
+        this.numberDir = ["d", "l", "u", "r"].indexOf(alpha)
+    }
+
+    static D = new Direction("d")
+    static L = new Direction("l")
+    static U = new Direction("u")
+    static R = new Direction("r")
+}
+
 class Building {
     d_name: string
     b_type: string
@@ -16,7 +30,7 @@ class Building {
         this.col = col
         this.row = row
         this.rotation = rotation
-        this.rotIndex = ["d", "l", "u", "r"].indexOf(this.rotation)
+        this.rotIndex = this.rotation.numberDir
         this.tile_imgs = this.getTileImgs(assetCol, assetRow)
         this.description = 'this building has no description'
         this.cost = 100

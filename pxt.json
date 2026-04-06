@@ -16,7 +16,8 @@
         "images.g.ts",
         "buildings.ts",
         "entities.ts",
-        "ui.ts"
+        "ui.ts",
+        "utils.ts"
     ],
     "targetVersions": {
         "branch": "stable4.0",

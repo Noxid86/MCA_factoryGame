@@ -51,12 +51,12 @@ class Entity {
         let newDir: Direction = this.rotation
 
         if (Math.abs(this.sprite.vy) > Math.abs(this.sprite.vx)) {
-            newDir = this.sprite.vy > 0 ? "d" : "u"
+            newDir = this.sprite.vy > 0 ? Direction.D : Direction.U
         } else if (Math.abs(this.sprite.vx) > 0) {
-            newDir = this.sprite.vx > 0 ? "r" : "l"
+            newDir = this.sprite.vx > 0 ? Direction.R : Direction.L
         }
 
-        if (newDir != this.rotation) {
+        if (newDir.alphaDir != this.rotation.alphaDir) {
             this.isWalking = false  // force animation restart on direction change
             this.turn(newDir)
         }
@@ -72,17 +72,17 @@ class Entity {
     }
 
     getStandingImage(): Image {
-        let rotIndex = ["d", "l", "u", "r"].indexOf(this.rotation)
+        let rotIndex = this.rotation.numberDir
         return this.standing_images[rotIndex]
     }
 
     getWalkFrames(): Image[] {
-        let rotIndex = ["d", "l", "u", "r"].indexOf(this.rotation)
+        let rotIndex = this.rotation.numberDir
         return this.walk_frames[rotIndex]
     }
 
     walk(){
-        let rotIndex = ["d", "l", "u", "r"].indexOf(this.rotation)
+        let rotIndex = this.rotation.numberDir
         animation.runImageAnimation(this.sprite, this.walk_frames[rotIndex], 300, true)
     }
 
