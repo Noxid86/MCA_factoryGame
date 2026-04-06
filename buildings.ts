@@ -23,7 +23,7 @@ class Building {
     rotIndex: number
     description: string
     cost: number
-
+    decorSprite: Sprite
 
     constructor(name: string, b_type: string, col: number, row: number, rotation: Direction, assetCol: number, assetRow: number) {
         this.b_type = b_type
@@ -35,6 +35,7 @@ class Building {
         this.description = 'this building has no description'
         this.cost = 100
         this.d_name = name
+        this.decorSprite = null
     }
 
     getTileImgs(assetCol: number, assetRow: number) {
@@ -46,33 +47,50 @@ class Building {
         ]
     }
 
+    getDecorationFrames(): Image[] { return null }
+    getDecorationInterval(): number { return 100 }
+    getDecorationZ(): number { return 99 }
+
     update() {
         // override in subclasses
     }
 
     place() {
         tiles.setTileAt(tiles.getTileLocation(this.col, this.row), this.tile_imgs[this.rotIndex])
+        let frames = this.getDecorationFrames()
+        if (frames != null) {
+            this.decorSprite = sprites.create(frames[0], SpriteKind.item)
+            this.decorSprite.z = this.getDecorationZ()
+            tiles.placeOnTile(this.decorSprite, tiles.getTileLocation(this.col, this.row))
+            if (frames.length > 1) {
+                animation.runImageAnimation(this.decorSprite, frames, this.getDecorationInterval(), true)
+            }
+        }
     }
 
     remove() {
         tiles.setTileAt(tiles.getTileLocation(this.col, this.row), assets.tile`transparency16`)
+        if (this.decorSprite != null) {
+            this.decorSprite.destroy()
+            this.decorSprite = null
+        }
     }
 }
 class Conveyor extends Building {
     animationImages: Image[]
 
     constructor(col: number, row: number, rotation: Direction) {
-        super("Conveyor", "Conveyor", col, row, rotation, 0, 2) // starts at col 0, row 0 in tilemap
-        this.animationImages = [
-            tiles.getTileImage(tiles.getTileLocation(27, 0)),
-            tiles.getTileImage(tiles.getTileLocation(27, 1)),
-            tiles.getTileImage(tiles.getTileLocation(27, 2))
-        ]
+        super("Conveyor", "Conveyor", col, row, rotation, 0, 2)
+        let conveyorImages: Image[] = []
+        for (let i = 0; i < 13; i++) {
+            console.log(27 + i)
+            conveyorImages.push(tiles.getTileImage(tiles.getTileLocation(27, i)))
+        }
+        this.animationImages = conveyorImages
     }
 
-    animate() {
-
-    }
+    getDecorationFrames(): Image[] { return this.animationImages }
+    getDecorationInterval(): number { return 50 }
 
     update() {
 
