@@ -66,20 +66,8 @@ new Conveyor(52, 12, Direction.L).place()
 new Manufacturer(51, 11, Direction.D).place()
 new Extractor_Coal(51, 12, Direction.R).place()
 
-let conveyorImages:Image[] = []
-for (let i = 0; i < 13; i++) { 
-    console.log(27+i)
-    conveyorImages.push(tiles.getTileImage(tiles.getTileLocation(27, i)))
-}
-
-
-
-let conveyortest2 = sprites.create(tiles.getTileImage(tiles.getTileLocation(27, 0)), SpriteKind.item)
-animation.runImageAnimation(conveyortest2, conveyorImages, 50, true)
-tiles.placeOnTile(conveyortest2, tiles.getTileLocation(53,14))
-let conveyortest = sprites.create(tiles.getTileImage(tiles.getTileLocation(27, 0)), SpriteKind.item)
-animation.runImageAnimation(conveyortest, conveyorImages, 50, true)
-tiles.placeOnTile(conveyortest, tiles.getTileLocation(53,13))
+new Conveyor(53, 13, Direction.D).place()
+new Conveyor(53, 14, Direction.D).place()
 
 
 

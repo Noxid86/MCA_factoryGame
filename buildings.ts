@@ -51,6 +51,15 @@ class Building {
     getDecorationInterval(): number { return 100 }
     getDecorationZ(): number { return 99 }
 
+    onDecorationPlaced(sprite: Sprite) {
+        let frames = this.getDecorationFrames()
+        if (frames.length > 1) {
+            animation.runImageAnimation(sprite, frames, this.getDecorationInterval(), true)
+        }
+    }
+
+    onDecorationRemoved(sprite: Sprite) { }
+
     update() {
         // override in subclasses
     }
@@ -62,40 +71,68 @@ class Building {
             this.decorSprite = sprites.create(frames[0], SpriteKind.item)
             this.decorSprite.z = this.getDecorationZ()
             tiles.placeOnTile(this.decorSprite, tiles.getTileLocation(this.col, this.row))
-            if (frames.length > 1) {
-                animation.runImageAnimation(this.decorSprite, frames, this.getDecorationInterval(), true)
-            }
+            this.onDecorationPlaced(this.decorSprite)
         }
     }
 
     remove() {
         tiles.setTileAt(tiles.getTileLocation(this.col, this.row), assets.tile`transparency16`)
         if (this.decorSprite != null) {
+            this.onDecorationRemoved(this.decorSprite)
             this.decorSprite.destroy()
             this.decorSprite = null
         }
     }
 }
 class Conveyor extends Building {
-    animationImages: Image[]
-
     constructor(col: number, row: number, rotation: Direction) {
         super("Conveyor", "Conveyor", col, row, rotation, 0, 2)
-        let conveyorImages: Image[] = []
-        for (let i = 0; i < 13; i++) {
-            console.log(27 + i)
-            conveyorImages.push(tiles.getTileImage(tiles.getTileLocation(27, i)))
-        }
-        this.animationImages = conveyorImages
     }
 
-    getDecorationFrames(): Image[] { return this.animationImages }
-    getDecorationInterval(): number { return 50 }
+    getDecorationFrames(): Image[] { return ConveyorAnim.getFrames() }
 
-    update() {
+    onDecorationPlaced(sprite: Sprite) { ConveyorAnim.register(sprite) }
+    onDecorationRemoved(sprite: Sprite) { ConveyorAnim.unregister(sprite) }
 
+    update() { }
+}
+
+namespace ConveyorAnim {
+    let sprites: Sprite[] = []
+    let frames: Image[] = []
+    let currentFrame = 0
+
+    export function getFrames(): Image[] {
+        if (frames.length === 0) {
+            for (let i = 0; i < 13; i++) {
+                frames.push(tiles.getTileImage(tiles.getTileLocation(27, i)))
+            }
+        }
+        return frames
+    }
+
+    export function register(s: Sprite) {
+        sprites.push(s)
+        s.setImage(getFrames()[currentFrame])
+    }
+
+    export function unregister(s: Sprite) {
+        let idx = sprites.indexOf(s)
+        if (idx >= 0) sprites.removeAt(idx)
+    }
+
+    export function tick() {
+        if (frames.length === 0) return
+        currentFrame = (currentFrame + 1) % frames.length
+        for (let s of sprites) {
+            s.setImage(frames[currentFrame])
+        }
     }
 }
+
+game.onUpdateInterval(50, function () {
+    ConveyorAnim.tick()
+})
 
 class Manufacturer extends Building {
     hasCoal: boolean
