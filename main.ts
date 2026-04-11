@@ -1,6 +1,7 @@
 namespace SpriteKind {
     export const item = SpriteKind.create()
     export const ui = SpriteKind.create()
+    export const building = SpriteKind.create()
 }
 scene.setBackgroundColor(7)
 tiles.setCurrentTilemap(tilemap`level1`)
@@ -61,6 +62,7 @@ let currentDir: Direction = Direction.D
 game.onUpdate(function () {
     myPlayer.updateAnimation()
 })
+
 
 
 

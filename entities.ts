@@ -43,7 +43,7 @@ class Entity {
             ]
         ]
 
-        this.sprite = sprites.create(this.getStandingImage(), SpriteKind.Player)
+        this.sprite = sprites.create(this.getStandingImage(), SpriteKind.item)
     }
 
     updateAnimation() {

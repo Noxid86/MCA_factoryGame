@@ -61,19 +61,20 @@ class Building {
 
     createAt(col: number, row: number, rotation: Direction): Building { return null }
 
-    update() {
-        // override in subclasses
-    }
+    update() { }
+
+    onItemEnter(sprite: Sprite, loc: tiles.Location) { }
 
     place() {
         tiles.setTileAt(tiles.getTileLocation(this.col, this.row), this.tile_imgs[this.rotIndex])
         let frames = this.getDecorationFrames()
         if (frames != null) {
-            this.decorSprite = sprites.create(frames[0], SpriteKind.item)
+            this.decorSprite = sprites.create(frames[0], SpriteKind.building)
             this.decorSprite.z = this.getDecorationZ()
             tiles.placeOnTile(this.decorSprite, tiles.getTileLocation(this.col, this.row))
             this.onDecorationPlaced(this.decorSprite)
         }
+        PlacedBuildings.add(this)
     }
 
     remove() {
@@ -83,6 +84,7 @@ class Building {
             this.decorSprite.destroy()
             this.decorSprite = null
         }
+        PlacedBuildings.drop(this)
     }
 }
 class Conveyor extends Building {
@@ -91,7 +93,6 @@ class Conveyor extends Building {
     }
 
     getDecorationFrames(): Image[] { return ConveyorAnim.getFramesForDir(this.rotation) }
-
     onDecorationPlaced(sprite: Sprite) { ConveyorAnim.register(sprite, this.rotation) }
     onDecorationRemoved(sprite: Sprite) { ConveyorAnim.unregister(sprite, this.rotation) }
 
@@ -99,6 +100,9 @@ class Conveyor extends Building {
         return new Conveyor(col, row, rotation)
     }
 
+    onItemEnter(sprite: Sprite, loc: tiles.Location) { 
+        sprite.say('on conveyor', 1000)
+    }
     update() { }
 }
 
@@ -145,7 +149,7 @@ namespace ConveyorAnim {
     export function unregister(s: Sprite, dir: Direction) {
         let list = spritesByDir[dir.numberDir]
         let idx = list.indexOf(s)
-        if (idx >= 0) list.removeAt(idx)
+        if (idx >= 0) list.splice(idx, 1)
     }
 
     export function tick() {
@@ -209,4 +213,41 @@ class Extractor_Iron extends Building {
     }
 
     update() { }
+}
+
+namespace PlacedBuildings {
+    let keys: string[] = []
+    let values: Building[] = []
+    let registeredTypes: string[] = []
+
+    export function add(b: Building) {
+        let key = b.col + "," + b.row
+        keys.push(key)
+        values.push(b)
+        let typeKey = b.b_type + b.rotation.alphaDir
+        if (registeredTypes.indexOf(typeKey) < 0) {
+            registeredTypes.push(typeKey)
+            let img = b.tile_imgs[b.rotIndex]
+            scene.onOverlapTile(SpriteKind.item, img, function (sprite, loc) {
+                let building = PlacedBuildings.find(loc.col, loc.row)
+                if (building) building.onItemEnter(sprite, loc)
+            })
+        }
+    }
+
+    export function drop(b: Building) {
+        let key = b.col + "," + b.row
+        let idx = keys.indexOf(key)
+        if (idx >= 0) {
+            keys.splice(idx, 1)
+            values.splice(idx, 1)
+        }
+    }
+
+    export function find(col: number, row: number): Building {
+        let key = col + "," + row
+        let idx = keys.indexOf(key)
+        if (idx >= 0) return values[idx]
+        return null
+    }
 }
